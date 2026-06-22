@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LOC004 | Locadora</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegacao principal">
+        <div class="brand">
+          <span class="brand-mark">L4</span>
+          <div>
+            <strong>LOC004</strong>
+            <span>Locadora</span>
+          </div>
+        </div>
+
+        <nav class="main-nav">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Resumo</span>
+          </button>
+          <button class="nav-item" data-view="filmes" type="button">
+            <i data-lucide="film"></i>
+            <span>Filmes</span>
+          </button>
+          <button class="nav-item" data-view="fitas" type="button">
+            <i data-lucide="cassette-tape"></i>
+            <span>Fitas</span>
+          </button>
+          <button class="nav-item" data-view="locacoes" type="button">
+            <i data-lucide="receipt-text"></i>
+            <span>Locacoes</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="muted">Back-end</span>
+          <strong>Python + PostgreSQL</strong>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">Sistema Python + PostgreSQL</span>
+            <h1 id="viewTitle">Resumo</h1>
+          </div>
+
+          <div class="topbar-actions">
+            <label class="search-box" for="globalSearch">
+              <i data-lucide="search"></i>
+              <input id="globalSearch" type="search" placeholder="Buscar" autocomplete="off" />
+            </label>
+
+            <button class="icon-button" id="apiButton" type="button" aria-label="Configurar API">
+              <i data-lucide="plug"></i>
+            </button>
+
+            <div class="connection-status" aria-live="polite">
+              <span class="status-pill" id="apiStatus">Dados de exemplo</span>
+              <small id="apiStatusDetail">API ainda nao conectada</small>
+            </div>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView" data-title="Resumo">
+          <section class="data-callout" aria-live="polite">
+            <div>
+              <span class="eyebrow">Origem dos dados</span>
+              <h2 id="dataSourceTitle">Usando dados de exemplo</h2>
+            </div>
+            <p id="dataSourceText">
+              Quando a API nao responde, o sistema mostra uma amostra pequena para a tela continuar funcionando.
+            </p>
+          </section>
+
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Filmes</span>
+              <strong id="metricFilmes">0</strong>
+            </article>
+            <article class="metric">
+              <span>Fitas disponiveis</span>
+              <strong id="metricDisponiveis">0</strong>
+            </article>
+            <article class="metric">
+              <span>Locacoes abertas</span>
+              <strong id="metricAbertas">0</strong>
+            </article>
+            <article class="metric">
+              <span>Receita prevista</span>
+              <strong id="metricReceita">R$ 0,00</strong>
+            </article>
+          </div>
+
+          <div class="summary-layout">
+            <section class="panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Acervo</span>
+                  <h2>Filmes em destaque</h2>
+                </div>
+                <button class="ghost-button" data-view-jump="filmes" type="button">
+                  <span>Ver filmes</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+              <div class="featured-list" id="featuredFilms"></div>
+            </section>
+
+            <section class="panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Operacao</span>
+                  <h2>Ultimas locacoes</h2>
+                </div>
+                <button class="ghost-button" data-view-jump="locacoes" type="button">
+                  <span>Abrir</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+              <div class="timeline" id="rentalTimeline"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="filmesView" data-title="Filmes">
+          <div class="content-grid">
+            <form class="panel form-panel" id="filmForm">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Cadastro</span>
+                  <h2 id="filmFormTitle">Novo filme</h2>
+                </div>
+                <button class="icon-button small" id="clearFilm" type="button" aria-label="Limpar filme">
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+              </div>
+
+              <input id="filmId" type="hidden" />
+
+              <label class="field">
+                <span>Nome do filme</span>
+                <input id="filmName" type="text" maxlength="80" placeholder="Ex.: O Auto da Compadecida" required />
+                <small>Use o nome que aparecera na lista de filmes e nas locacoes.</small>
+              </label>
+
+              <label class="field">
+                <span>Genero do filme</span>
+                <select id="filmGenre" required></select>
+              </label>
+
+              <label class="field">
+                <span>Cor / valor da fita</span>
+                <select id="filmColor" required></select>
+                <small>A cor define o valor padrao cobrado na locacao.</small>
+              </label>
+
+              <button class="primary-button" type="submit">
+                <i data-lucide="save"></i>
+                <span>Salvar filme</span>
+              </button>
+            </form>
+
+            <section class="panel table-panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Acervo</span>
+                  <h2>Lista de filmes</h2>
+                </div>
+                <span class="count-badge" id="filmCount">0 itens</span>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Codigo</th>
+                      <th>Filme</th>
+                      <th>Genero</th>
+                      <th>Cor</th>
+                      <th>Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="filmTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="fitasView" data-title="Fitas">
+          <div class="content-grid">
+            <form class="panel form-panel" id="tapeForm">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Estoque</span>
+                  <h2>Nova fita</h2>
+                </div>
+              </div>
+
+              <label class="field">
+                <span>Filme vinculado</span>
+                <select id="tapeFilm" required></select>
+              </label>
+
+              <label class="field">
+                <span>Situacao inicial</span>
+                <select id="tapeStatus" required></select>
+              </label>
+
+              <label class="field">
+                <span>Data de aquisicao</span>
+                <input id="tapeDate" type="date" required />
+              </label>
+
+              <button class="primary-button" type="submit">
+                <i data-lucide="plus"></i>
+                <span>Incluir fita</span>
+              </button>
+            </form>
+
+            <section class="panel table-panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Controle</span>
+                  <h2>Situacao das fitas</h2>
+                </div>
+                <span class="count-badge" id="tapeCount">0 itens</span>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fita</th>
+                      <th>Filme</th>
+                      <th>Aquisicao</th>
+                      <th>Situacao</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tapeTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="locacoesView" data-title="Locacoes">
+          <div class="content-grid">
+            <form class="panel form-panel" id="rentalForm">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Atendimento</span>
+                  <h2>Nova locacao</h2>
+                </div>
+              </div>
+
+              <label class="field">
+                <span>Cliente</span>
+                <select id="rentalClient" required></select>
+              </label>
+
+              <label class="field">
+                <span>Fita disponivel</span>
+                <select id="rentalTape" required></select>
+                <small>Apenas fitas com situacao Disponivel aparecem aqui.</small>
+              </label>
+
+              <div class="split-fields">
+                <label class="field">
+                  <span>Data da locacao</span>
+                  <input id="rentalDate" type="datetime-local" required />
+                </label>
+                <label class="field">
+                  <span>Devolucao prevista</span>
+                  <input id="rentalDueDate" type="datetime-local" required />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Valor da locacao</span>
+                <input id="rentalValue" type="number" min="0" step="0.01" required />
+                <small>Preenchido automaticamente pela cor do filme.</small>
+              </label>
+
+              <button class="primary-button" type="submit">
+                <i data-lucide="badge-dollar-sign"></i>
+                <span>Registrar locacao</span>
+              </button>
+            </form>
+
+            <section class="panel table-panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Historico</span>
+                  <h2>Locacoes</h2>
+                </div>
+                <span class="count-badge" id="rentalCount">0 itens</span>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Codigo</th>
+                      <th>Cliente</th>
+                      <th>Fita</th>
+                      <th>Prevista</th>
+                      <th>Status</th>
+                      <th>Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rentalTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="api-dialog" id="apiDialog">
+      <form method="dialog" id="apiForm">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Integracao</span>
+            <h2>API Python</h2>
+          </div>
+          <button class="icon-button small" value="cancel" type="submit" aria-label="Fechar">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <label class="field">
+          <span>URL base</span>
+          <input id="apiBaseUrl" type="url" placeholder="http://localhost:8080" />
+          <small>Informe somente o endereco base. Nao inclua /api no final.</small>
+        </label>
+
+        <button class="primary-button" id="saveApiUrl" value="default" type="submit">
+          <i data-lucide="check"></i>
+          <span>Salvar</span>
+        </button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
